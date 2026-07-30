@@ -1,22 +1,23 @@
-Role: Software Engineer - Backend & AI
+Role: Staff Enterprise Systems & Distributed Backend Engineer (Java 17, Spring Boot, Kafka, Kubernetes)
 
-Experience: 4+ Years
+Company: Global Fintech Platforms
+Location: Remote / Hybrid
 
-Role Summary
+Role Summary:
+We are seeking an expert Enterprise Distributed Systems Engineer to design, architect, and optimize mission-critical, high-throughput financial backend platforms. You will lead the transformation of legacy services into modern, event-driven microservice architectures using Java 17, Spring Boot 3, Apache Kafka, Redis, and Kubernetes.
 
-The Software Engineer (Backend & AI) builds and maintains the API and integration layer of the AI CoE. This includes REST APIs that expose AI capabilities, tool backends that AI agents call, database schemas, and integrations with enterprise systems. The role requires backend engineering skills plus working ability to consume and integrate LLM APIs.
+Key Responsibilities:
+• Architect high-throughput, low-latency microservices using Java 17, Spring Boot 3, and Spring Cloud REST APIs.
+• Implement real-time event-driven streaming pipelines using Apache Kafka for asynchronous transaction processing.
+• Optimize distributed caching layers with Redis and configure relational schemas with PostgreSQL/Hibernate.
+• Containerize microservices using Docker and orchestrate deployments via Kubernetes (EKS) and Helm charts.
+• Build CI/CD automation pipelines with GitHub Actions and establish full-stack observability with Prometheus, Grafana, and OpenTelemetry.
+• Implement resilience patterns (Circuit Breakers with Resilience4j, Rate Limiting, Retry) and achieve sub-100ms 99th-percentile API latency.
 
-Responsibilities
-• Build FastAPI microservices that expose RAG, agent and ML capabilities as REST endpoints
-• Build tool APIs used by AI agents — functions that search, retrieve, create, update or integrate with external systems
-• Integrate with enterprise systems — SharePoint, document management systems, ERP, databases
-• Design and manage database schemas (PostgreSQL, MongoDB) for AI product features
-• Implement authentication and authorisation for AI services
-• Handle async patterns — background tasks, queuing, high-throughput API serving
-
-Required Skills
-• Python — production-quality. Code is structured, tested, handles exceptions.
-• FastAPI — has built and shipped REST APIs. Understands request lifecycle, validation, middleware, error responses.
-• SQL — writes complex queries confidently. Understands indexing, transactions, query performance.
-• Git and Docker — standard workflow, containerised services.
-• LLM API consumption — can call OpenAI or Anthropic APIs, handle streaming and manage token limits. Does not need to design AI systems, needs to integrate them.• LLM API consumption, can call OpenAI or Anthropic APIs, handle streaming, and manage token limits. No need to design AI systems; just integrate them.
+Required Technical Skills:
+- Core Backend: Java 17, Spring Boot 3, Spring Cloud, Hibernate, JPA, REST APIs, Microservices Architecture.
+- Distributed Messaging & Caching: Apache Kafka, Event-Driven Architecture, Redis, RabbitMQ.
+- Cloud & Infrastructure: Kubernetes (K8s), Docker, AWS (EKS, S3, RDS), Terraform, Helm.
+- Databases & SQL: PostgreSQL, SQL Query Optimization, Database Indexing, Distributed Transactions.
+- Observability & DevOps: Prometheus, Grafana, OpenTelemetry, Logback, GitHub Actions CI/CD.
+- Engineering Excellence: JUnit 5, Mockito, Test-Driven Development (TDD), Design Patterns, Performance Tuning.

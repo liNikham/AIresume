@@ -133,7 +133,7 @@ def optimize_resume(
         )
 
         current_html = apply_updates_to_html(
-            html,
+            current_html,
             batch_result,
             objective_html,
             skills_html,

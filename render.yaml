@@ -2,7 +2,12 @@ services:
   - type: web
     name: resume-ai
     env: python
-    buildCommand: |
-      pip install -r requirements.txt
-      playwright install chromium
+    plan: free
+    buildCommand: pip install -r requirements.txt
     startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: BROWSERLESS_TOKEN
+        sync: false

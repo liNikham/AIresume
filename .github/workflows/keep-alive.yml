@@ -1,0 +1,38 @@
+name: Keep Render service awake
+
+# Render's free web services sleep after 15 minutes without traffic, and the
+# next request has to wait for a cold start. Pinging /health every 10 minutes
+# keeps the instance running. Set a repository variable named APP_URL if the
+# deployed URL is not https://resume-ai.onrender.com
+# (Settings -> Secrets and variables -> Actions -> Variables).
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping /health
+        env:
+          APP_URL: ${{ vars.APP_URL || 'https://resume-ai.onrender.com' }}
+        run: |
+          set -uo pipefail
+          url="${APP_URL%/}/health"
+          for attempt in 1 2 3; do
+            echo "Attempt $attempt: $url"
+            code=$(curl -sS -o /tmp/health.body -w "%{http_code}" --max-time 90 "$url" || true)
+            echo "HTTP $code"
+            cat /tmp/health.body 2>/dev/null || true
+            echo
+            if [ "$code" = "200" ]; then
+              echo "Service is awake."
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "Service did not return 200 after 3 attempts."
+          exit 1

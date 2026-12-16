@@ -3,249 +3,410 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Resume AI — ATS Optimization Engine</title>
+<title>Resume AI — ATS Resume Optimizer</title>
+<meta name="description" content="Tailor your resume to any job description. Rewrite summary, skills, and experience bullets around the role, get an ATS match score, and export a clean PDF.">
+<meta name="theme-color" content="#F6F4EF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161513'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='%238FE0BC' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css?v=3">
 </head>
 <body>
+<a class="skip-link" href="#workspace">Skip to workspace</a>
+<div class="bg-grid" aria-hidden="true"></div>
 
-<div class="scan-grid" aria-hidden="true"></div>
+<div class="page">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Resume AI home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5.5 12.5l4.2 4.2L18.5 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-name">Resume<span class="brand-accent">AI</span></span>
+    </a>
+    <div class="engine-status" id="engine-status" data-state="checking" role="status">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="engine-status-text">Checking engine</span>
+    </div>
+  </header>
 
-<div class="container">
-  <div class="card">
+  <main class="layout">
+    <section class="intro">
+      <p class="kicker">ATS Resume Optimizer</p>
+      <h1>Your resume, <em>rewritten</em> for the role you're after.</h1>
+      <p class="lede">Paste a job description and Resume AI reworks your summary, skills, and experience bullets around the words in that posting. You get an ATS match score and a clean, print-ready PDF.</p>
 
-    <div class="corner corner-tl" aria-hidden="true"></div>
-    <div class="corner corner-tr" aria-hidden="true"></div>
-    <div class="corner corner-bl" aria-hidden="true"></div>
-    <div class="corner corner-br" aria-hidden="true"></div>
+      <ol class="overview">
+        <li>
+          <span class="overview-num">01</span>
+          <div class="overview-body">
+            <h2>Paste the job posting</h2>
+            <p>Include the responsibilities, requirements, and tech stack.</p>
+          </div>
+        </li>
+        <li>
+          <span class="overview-num">02</span>
+          <div class="overview-body">
+            <h2>Let the engine rewrite</h2>
+            <p>Your content is refreshed for the role, rescored, and refined until the match clears 80.</p>
+          </div>
+        </li>
+        <li>
+          <span class="overview-num">03</span>
+          <div class="overview-body">
+            <h2>Download your PDF</h2>
+            <p>Same clean layout as your master resume, with clickable links intact.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
 
-    <header class="card-header">
-      <p class="eyebrow"><span class="dot"></span>ATS OPTIMIZATION ENGINE</p>
-      <h1>Resume <span class="accent">AI</span></h1>
-      <p class="subtitle">Paste a target job description. Get a customized resume tuned to bypass ATS filters and land recruiter interviews.</p>
-    </header>
+    <section class="workspace" id="workspace" aria-live="polite">
+      <div class="card">
 
-    <!-- State 1: Input Form View -->
-    <div id="input-view">
-      <form id="resume-form" action="/generate" method="post">
-
-        <div class="field">
-          <div class="field-label-row">
-            <label for="job_description">Job description</label>
+        <!-- State 1: Input -->
+        <div id="input-view" class="view">
+          <div class="view-head">
+            <h2 class="view-title">Job description</h2>
             <span class="char-count" id="char-count">0 characters</span>
           </div>
 
-          <div class="scan-bed">
+          <form id="resume-form" action="/generate" method="post">
+            <label class="sr-only" for="job_description">Job description</label>
             <textarea
               id="job_description"
               name="job_description"
-              placeholder="Paste the full target job description here — responsibilities, key skills, tech stack, and qualifications..."
+              placeholder="Paste the full job posting here — responsibilities, requirements, and tech stack..."
+              spellcheck="false"
               required
             ></textarea>
-            <div class="scan-line" aria-hidden="true"></div>
+
+            <p class="hint">The full posting gives the best keyword match. <kbd>Ctrl</kbd> <span aria-hidden="true">+</span> <kbd>Enter</kbd> to run.</p>
+
+            <button type="submit" id="generate-btn" class="btn btn-primary btn-lg">
+              <span class="btn-label">Optimize my resume</span>
+              <svg class="btn-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m0 0l-4.2-4.2M15 10l-4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+
+            <ul class="feature-strip">
+              <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Keyword alignment</li>
+              <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>ATS-safe structure</li>
+              <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Clickable PDF links</li>
+            </ul>
+          </form>
+        </div>
+
+        <!-- State 2: Progress -->
+        <div id="progress-view" class="view progress-view" hidden>
+          <div class="progress-head">
+            <div>
+              <p class="progress-eyebrow">Optimizing</p>
+              <h2 class="progress-title">Tailoring your resume</h2>
+            </div>
+            <div class="progress-pct" id="progress-percent">0%</div>
           </div>
-        </div>
 
-        <button type="submit" id="generate-btn" class="btn-primary">
-          <span class="btn-label">Optimize Resume Now</span>
-          <span class="btn-icon" aria-hidden="true">→</span>
-        </button>
-
-        <div class="feature-row">
-          <span class="chip"><span class="chip-dot chip-dot--mint"></span>Keyword Alignment</span>
-          <span class="chip"><span class="chip-dot chip-dot--indigo"></span>ATS Safe Format</span>
-          <span class="chip"><span class="chip-dot chip-dot--cyan"></span>PDF Hyperlink Retention</span>
-        </div>
-
-      </form>
-    </div>
-
-    <!-- State 2: Real-time Progress Pipeline View -->
-    <div id="progress-view" class="progress-card">
-      <div class="progress-header">
-        <div class="progress-title-wrap">
-          <p class="progress-headline">Optimizing Resume</p>
-          <p class="progress-subtext" id="progress-message">Initializing optimization engine...</p>
-        </div>
-        <div class="progress-percentage" id="progress-percent">0%</div>
-      </div>
-
-      <div class="progress-track-wrapper">
-        <div class="progress-bar-track">
-          <div class="progress-bar-fill" id="progress-fill"></div>
-        </div>
-      </div>
-
-      <div class="timeline" id="timeline-list">
-        <div class="step-item is-pending" data-step="init">
-          <div class="step-badge">1</div>
-          <div class="step-info">
-            <span class="step-title">Resume Extraction & Audit</span>
-            <span class="step-detail">Parsing document & scoring initial ATS match</span>
+          <div class="progress-track" id="progress-track" role="progressbar" aria-label="Optimization progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill" id="progress-fill"></div>
           </div>
-        </div>
 
-        <div class="step-item is-pending" data-step="optimization">
-          <div class="step-badge">2</div>
-          <div class="step-info">
-            <span class="step-title">Content Optimization Pass</span>
-            <span class="step-detail">Tailoring objective, skills, & bullets</span>
-          </div>
-        </div>
-
-        <div class="step-item is-pending" data-step="ats_eval">
-          <div class="step-badge">3</div>
-          <div class="step-info">
-            <span class="step-title">ATS Score Evaluation</span>
-            <span class="step-detail">Auditing keyword match against target (>80)</span>
-          </div>
-        </div>
-
-        <div class="step-item is-pending" data-step="refinement">
-          <div class="step-badge">4</div>
-          <div class="step-info">
-            <span class="step-title">Iterative Keyword Refinement</span>
-            <span class="step-detail">Integrating missing tech stack & action verbs</span>
-          </div>
-        </div>
-
-        <div class="step-item is-pending" data-step="assembly">
-          <div class="step-badge">5</div>
-          <div class="step-info">
-            <span class="step-title">Document Assembly</span>
-            <span class="step-detail">Reconstructing valid HTML structure</span>
-          </div>
-        </div>
-
-        <div class="step-item is-pending" data-step="pdf">
-          <div class="step-badge">6</div>
-          <div class="step-info">
-            <span class="step-title">PDF Rendering & Hyperlinks</span>
-            <span class="step-detail">Compiling PDF & calibrating links</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- State 3: Completion Result View -->
-    <div id="result-view" class="result-card">
-      <div class="success-icon-wrap">✓</div>
-      <h2 class="result-title">Resume Successfully Optimized!</h2>
-      <p class="result-subtitle">Your customized ATS-tuned resume meets recruiter filters and keyword expectations.</p>
-      
-      <!-- ATS Score Card -->
-      <div class="ats-score-card">
-        <div class="score-header-row">
-          <div class="score-circle">
-            <span class="score-value" id="res-ats-score">--</span>
-            <span class="score-max">/ 100</span>
-          </div>
-          <div class="score-title-group">
-            <span class="score-card-label">ATS MATCH SCORE</span>
-            <div class="score-status-pill pill-success" id="score-status-pill">
-              <span class="pill-dot"></span>
-              <span id="score-status-text">Target > 80 Achieved</span>
+          <div class="progress-meta">
+            <p class="progress-message" id="progress-message">Connecting to the optimization engine…</p>
+            <div class="live-score" id="live-score" hidden>
+              <span>ATS match</span>
+              <strong id="live-score-value">--</strong>
             </div>
           </div>
+
+          <div class="wake-note" id="wake-note" hidden>
+            <span class="wake-spinner" aria-hidden="true"></span>
+            <span>The engine was asleep and is waking up now. The first request can take up to a minute.</span>
+          </div>
+
+          <ol class="timeline" id="timeline-list">
+            <li class="step-item is-pending" data-step="init">
+              <span class="step-marker" aria-hidden="true">
+                <span class="step-num">1</span>
+                <svg class="step-check" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <div class="step-info">
+                <span class="step-title">Resume audit</span>
+                <span class="step-detail">Parse the document and score the starting match</span>
+              </div>
+              <span class="step-state" aria-hidden="true"></span>
+            </li>
+            <li class="step-item is-pending" data-step="optimization">
+              <span class="step-marker" aria-hidden="true">
+                <span class="step-num">2</span>
+                <svg class="step-check" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <div class="step-info">
+                <span class="step-title">Content rewrite</span>
+                <span class="step-detail">Rework summary, skills, and bullets around the role</span>
+              </div>
+              <span class="step-state" aria-hidden="true"></span>
+            </li>
+            <li class="step-item is-pending" data-step="ats_eval">
+              <span class="step-marker" aria-hidden="true">
+                <span class="step-num">3</span>
+                <svg class="step-check" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <div class="step-info">
+                <span class="step-title">ATS evaluation</span>
+                <span class="step-detail">Score keyword match, skills, and impact</span>
+              </div>
+              <span class="step-state" aria-hidden="true"></span>
+            </li>
+            <li class="step-item is-pending" data-step="refinement">
+              <span class="step-marker" aria-hidden="true">
+                <span class="step-num">4</span>
+                <svg class="step-check" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <div class="step-info">
+                <span class="step-title">Keyword refinement</span>
+                <span class="step-detail">Fold in missing keywords and re-score</span>
+              </div>
+              <span class="step-state" aria-hidden="true"></span>
+            </li>
+            <li class="step-item is-pending" data-step="assembly">
+              <span class="step-marker" aria-hidden="true">
+                <span class="step-num">5</span>
+                <svg class="step-check" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <div class="step-info">
+                <span class="step-title">Document assembly</span>
+                <span class="step-detail">Rebuild the HTML without breaking layout</span>
+              </div>
+              <span class="step-state" aria-hidden="true"></span>
+            </li>
+            <li class="step-item is-pending" data-step="pdf">
+              <span class="step-marker" aria-hidden="true">
+                <span class="step-num">6</span>
+                <svg class="step-check" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <div class="step-info">
+                <span class="step-title">PDF export</span>
+                <span class="step-detail">Render the PDF and restore clickable links</span>
+              </div>
+              <span class="step-state" aria-hidden="true"></span>
+            </li>
+          </ol>
         </div>
 
-        <div class="score-meta-grid">
-          <div class="meta-box">
-            <span class="meta-label">Initial Score</span>
-            <span class="meta-val" id="res-initial-score">--</span>
+        <!-- State 3: Result -->
+        <div id="result-view" class="view result-view" hidden>
+          <div class="result-head">
+            <span class="result-badge" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none"><path d="M4.5 10.5l3.6 3.6 7.4-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div>
+              <h2 class="result-title">Resume ready</h2>
+              <p class="result-subtitle">Tailored to the posting and scored against ATS criteria.</p>
+            </div>
           </div>
-          <div class="meta-box">
-            <span class="meta-label">Score Lift</span>
-            <span class="meta-val text-mint" id="res-score-lift">+0 pts</span>
+
+          <div class="score-panel">
+            <div class="gauge-wrap">
+              <svg class="gauge" id="gauge" viewBox="0 0 120 120" role="img" aria-label="ATS match score">
+                <circle class="gauge-track" cx="60" cy="60" r="52"></circle>
+                <circle class="gauge-fill" id="gauge-fill" cx="60" cy="60" r="52"></circle>
+              </svg>
+              <div class="gauge-center">
+                <span class="gauge-value" id="res-ats-score">--</span>
+                <span class="gauge-max">out of 100</span>
+              </div>
+            </div>
+
+            <div class="score-summary">
+              <span class="score-label">ATS match score</span>
+              <div class="score-status-pill pill-success" id="score-status-pill">
+                <span class="pill-dot" aria-hidden="true"></span>
+                <span id="score-status-text">Above the 80 target</span>
+              </div>
+
+              <div class="score-stats">
+                <div class="stat">
+                  <span class="stat-label">Initial</span>
+                  <span class="stat-value" id="res-initial-score">--</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-label">Gain</span>
+                  <span class="stat-value stat-positive" id="res-score-lift">+0 pts</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-label">Passes</span>
+                  <span class="stat-value" id="res-iterations">1 pass</span>
+                </div>
+              </div>
+
+              <p class="score-history" id="res-history" hidden></p>
+              <p class="score-feedback" id="res-feedback" hidden></p>
+            </div>
           </div>
-          <div class="meta-box">
-            <span class="meta-label">Passes Run</span>
-            <span class="meta-val" id="res-iterations">1 pass</span>
+
+          <div class="breakdown" id="breakdown" hidden>
+            <p class="section-label">Score breakdown</p>
+            <div class="breakdown-grid" id="breakdown-grid"></div>
           </div>
+
+          <div class="missing-block" id="missing-block" hidden>
+            <p class="section-label">Keywords still missing</p>
+            <div class="missing-chips" id="missing-chips"></div>
+          </div>
+
+          <div class="result-actions">
+            <a id="download-btn" href="/download" class="btn btn-primary" download>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3.5v9m0 0l-3.4-3.4M10 12.5l3.4-3.4M4 16h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Download PDF</span>
+            </a>
+            <a id="preview-btn" href="/generated/updated_resume.pdf" target="_blank" rel="noopener" class="btn btn-secondary">
+              <span>Preview</span>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6 14L14 6m0 0H7.5M14 6v6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+
+          <button id="reset-btn" class="btn-ghost" type="button">Optimize for another role</button>
         </div>
+
+        <!-- State 4: Error -->
+        <div id="error-view" class="view error-view" hidden>
+          <span class="error-icon" aria-hidden="true">!</span>
+          <h2 class="error-title">Optimization hit a problem</h2>
+          <p class="error-message" id="error-text">An unknown error occurred during generation.</p>
+          <button id="retry-btn" class="btn btn-secondary" type="button">Try again</button>
+        </div>
+
       </div>
+    </section>
+  </main>
 
-      <div class="result-actions">
-        <div class="result-button-row">
-          <a id="download-btn" href="/download" class="btn-primary" download>
-            <span>Download PDF</span>
-            <span>↓</span>
-          </a>
-          <a id="preview-btn" href="/generated/updated_resume.pdf" target="_blank" class="btn-secondary">
-            <span>Preview Resume</span>
-            <span>↗</span>
-          </a>
-        </div>
-        <button id="reset-btn" class="btn-outline" type="button">
-          Optimize Another Job Description
-        </button>
-      </div>
-    </div>
-
-    <!-- State 4: Error View -->
-    <div id="error-view" class="error-card">
-      <h3>Optimization Encountered an Issue</h3>
-      <p class="error-message" id="error-text">An unknown error occurred during generation.</p>
-      <button id="retry-btn" class="btn-secondary" type="button">Try Again</button>
-    </div>
-
-  </div>
-
-  <p class="footnote">Resume AI • Private & local ATS parsing engine</p>
+  <footer class="page-footer">Resume AI · ATS optimization workspace</footer>
 </div>
 
 <script>
-  const textarea = document.getElementById('job_description');
-  const charCount = document.getElementById('char-count');
-  const form = document.getElementById('resume-form');
+(function () {
+  const $ = (id) => document.getElementById(id);
 
-  const inputView = document.getElementById('input-view');
-  const progressView = document.getElementById('progress-view');
-  const resultView = document.getElementById('result-view');
-  const errorView = document.getElementById('error-view');
+  const textarea = $('job_description');
+  const charCount = $('char-count');
+  const form = $('resume-form');
 
-  const progressPercent = document.getElementById('progress-percent');
-  const progressFill = document.getElementById('progress-fill');
-  const progressMessage = document.getElementById('progress-message');
-  const timelineItems = document.querySelectorAll('.step-item');
-  const errorText = document.getElementById('error-text');
+  const views = {
+    input: $('input-view'),
+    progress: $('progress-view'),
+    result: $('result-view'),
+    error: $('error-view')
+  };
 
-  const resetBtn = document.getElementById('reset-btn');
-  const retryBtn = document.getElementById('retry-btn');
-  const downloadBtn = document.getElementById('download-btn');
-  const previewBtn = document.getElementById('preview-btn');
+  const progressPercent = $('progress-percent');
+  const progressFill = $('progress-fill');
+  const progressTrack = $('progress-track');
+  const progressMessage = $('progress-message');
+  const wakeNote = $('wake-note');
+  const liveScore = $('live-score');
+  const liveScoreValue = $('live-score-value');
+  const timelineItems = Array.from(document.querySelectorAll('.step-item'));
+  const errorText = $('error-text');
 
-  // Step order index map
+  const resetBtn = $('reset-btn');
+  const retryBtn = $('retry-btn');
+  const downloadBtn = $('download-btn');
+  const previewBtn = $('preview-btn');
+
+  const engineStatus = $('engine-status');
+  const engineStatusText = $('engine-status-text');
+
   const stepOrder = ['init', 'optimization', 'ats_eval', 'refinement', 'assembly', 'pdf'];
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const GAUGE_CIRCUMFERENCE = 2 * Math.PI * 52;
 
-  textarea.addEventListener('input', () => {
+  let reachedSteps = new Set();
+  let finished = false;
+
+  function showView(name) {
+    Object.keys(views).forEach((key) => {
+      views[key].hidden = key !== name;
+    });
+  }
+
+  /* ---------- Engine status ---------- */
+
+  function setEngineStatus(state, text) {
+    engineStatus.dataset.state = state;
+    engineStatusText.textContent = text;
+  }
+
+  async function checkEngine(attempt) {
+    attempt = attempt || 0;
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      const res = await fetch('/health', { cache: 'no-store', signal: controller.signal });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('Unhealthy');
+      const data = await res.json().catch(() => ({}));
+      if (data.engine === 'warming') {
+        setEngineStatus('warming', 'Engine warming up');
+        if (attempt < 20) setTimeout(() => checkEngine(attempt + 1), 2000);
+      } else {
+        setEngineStatus('ready', 'Engine ready');
+      }
+    } catch (err) {
+      setEngineStatus('offline', 'Engine unreachable');
+      if (attempt < 3) setTimeout(() => checkEngine(attempt + 1), 4000);
+    }
+  }
+
+  checkEngine();
+
+  /* ---------- Input ---------- */
+
+  function updateCharCount() {
     const n = textarea.value.length;
-    charCount.textContent = n === 1 ? '1 character' : n.toLocaleString() + ' characters';
+    charCount.textContent = n.toLocaleString() + (n === 1 ? ' character' : ' characters');
+  }
+
+  textarea.addEventListener('input', updateCharCount);
+
+  textarea.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      e.preventDefault();
+      form.requestSubmit();
+    }
   });
 
+  /* ---------- Progress ---------- */
+
+  function setProgress(percent, message) {
+    const value = Math.max(0, Math.min(100, Number(percent) || 0));
+    progressFill.style.width = value + '%';
+    progressPercent.textContent = value + '%';
+    progressTrack.setAttribute('aria-valuenow', String(value));
+    if (message) progressMessage.textContent = message;
+  }
+
   function resetTimeline() {
-    timelineItems.forEach(item => {
-      item.className = 'step-item is-pending';
-    });
+    reachedSteps = new Set();
+    timelineItems.forEach((item) => { item.className = 'step-item is-pending'; });
     progressFill.style.width = '0%';
     progressPercent.textContent = '0%';
-    progressMessage.textContent = 'Initializing optimization engine...';
+    progressTrack.setAttribute('aria-valuenow', '0');
+    progressMessage.textContent = 'Connecting to the optimization engine…';
+    wakeNote.hidden = true;
+    liveScore.hidden = true;
   }
 
   function setStepState(activeStepId) {
     let activeIdx = stepOrder.indexOf(activeStepId);
     if (activeIdx === -1) activeIdx = 0;
+    reachedSteps.add(activeIdx);
 
     timelineItems.forEach((item) => {
-      const stepId = item.getAttribute('data-step');
-      const itemIdx = stepOrder.indexOf(stepId);
-
-      if (itemIdx < activeIdx) {
-        item.className = 'step-item is-complete';
-      } else if (itemIdx === activeIdx) {
+      const itemIdx = stepOrder.indexOf(item.getAttribute('data-step'));
+      if (itemIdx === activeIdx) {
         item.className = 'step-item is-active';
+      } else if (reachedSteps.has(itemIdx)) {
+        item.className = 'step-item is-complete';
       } else {
         item.className = 'step-item is-pending';
       }
@@ -253,131 +414,290 @@
   }
 
   function markAllStepsComplete() {
-    timelineItems.forEach(item => {
-      item.className = 'step-item is-complete';
+    timelineItems.forEach((item) => { item.className = 'step-item is-complete'; });
+  }
+
+  /* ---------- Result ---------- */
+
+  function animateNumber(el, target) {
+    if (reducedMotion) {
+      el.textContent = String(target);
+      return;
+    }
+    const start = performance.now();
+    const duration = 800;
+    function tick(now) {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = String(Math.round(target * eased));
+      if (t < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function populateResult(payload) {
+    const score = Math.max(0, Math.min(100, Number(payload.ats_score) || 0));
+    const initial = Math.max(0, Math.min(100, Number(payload.initial_score) || 0));
+    const iterations = Number(payload.iterations) || 1;
+    const lift = score - initial;
+
+    const gauge = $('gauge');
+    const gaugeFill = $('gauge-fill');
+    gauge.classList.toggle('is-warn', score <= 80);
+    gaugeFill.style.strokeDashoffset = String(GAUGE_CIRCUMFERENCE);
+    $('res-ats-score').textContent = reducedMotion ? String(score) : '0';
+
+    $('res-initial-score').textContent = initial + ' / 100';
+    $('res-score-lift').textContent = (lift >= 0 ? '+' : '') + lift + ' pts';
+    $('res-iterations').textContent = iterations + (iterations === 1 ? ' pass' : ' passes');
+
+    const pill = $('score-status-pill');
+    const pillText = $('score-status-text');
+    if (score > 80) {
+      pill.className = 'score-status-pill pill-success';
+      pillText.textContent = 'Above the 80 target';
+    } else {
+      pill.className = 'score-status-pill pill-warning';
+      pillText.textContent = 'Below the 80 target';
+    }
+
+    const feedbackEl = $('res-feedback');
+    if (payload.feedback) {
+      feedbackEl.hidden = false;
+      feedbackEl.textContent = payload.feedback;
+    } else {
+      feedbackEl.hidden = true;
+    }
+
+    const historyEl = $('res-history');
+    const history = Array.isArray(payload.score_history)
+      ? payload.score_history.filter((n) => typeof n === 'number')
+      : [];
+    if (history.length > 1) {
+      historyEl.hidden = false;
+      historyEl.textContent = 'Score by pass: ' + history.join(' → ');
+    } else {
+      historyEl.hidden = true;
+    }
+
+    const breakdownConfig = [
+      { key: 'keyword_match', label: 'Keyword match', max: 30 },
+      { key: 'skills_alignment', label: 'Skills alignment', max: 30 },
+      { key: 'quantifiable_results', label: 'Quantifiable impact', max: 20 },
+      { key: 'relevance', label: 'Role relevance', max: 20 }
+    ];
+    const breakdown = payload.breakdown && typeof payload.breakdown === 'object' ? payload.breakdown : {};
+    const grid = $('breakdown-grid');
+    grid.replaceChildren();
+    let rowsRendered = 0;
+
+    breakdownConfig.forEach(({ key, label, max }) => {
+      if (typeof breakdown[key] !== 'number') return;
+      rowsRendered++;
+      const value = Math.max(0, Math.min(max, Math.round(breakdown[key])));
+      const pct = (value / max) * 100;
+
+      const row = document.createElement('div');
+      row.className = 'bar-row';
+
+      const head = document.createElement('div');
+      head.className = 'bar-head';
+
+      const labelEl = document.createElement('span');
+      labelEl.className = 'bar-label';
+      labelEl.textContent = label;
+
+      const valueEl = document.createElement('span');
+      valueEl.className = 'bar-value';
+      valueEl.textContent = value + ' / ' + max;
+
+      head.append(labelEl, valueEl);
+
+      const track = document.createElement('div');
+      track.className = 'bar-track';
+
+      const fill = document.createElement('div');
+      fill.className = 'bar-fill';
+      fill.dataset.width = pct + '%';
+      track.appendChild(fill);
+
+      row.append(head, track);
+      grid.appendChild(row);
     });
+    $('breakdown').hidden = rowsRendered === 0;
+
+    const missingBlock = $('missing-block');
+    const chips = $('missing-chips');
+    chips.replaceChildren();
+    const missing = Array.isArray(payload.missing_keywords)
+      ? payload.missing_keywords.filter(Boolean).slice(0, 16)
+      : [];
+    missing.forEach((kw) => {
+      const chip = document.createElement('span');
+      chip.className = 'keyword-chip';
+      chip.textContent = String(kw);
+      chips.appendChild(chip);
+    });
+    missingBlock.hidden = missing.length === 0;
+
+    const stamp = Date.now();
+    if (payload.download_url) downloadBtn.href = payload.download_url + '?t=' + stamp;
+    if (payload.preview_url) previewBtn.href = payload.preview_url + '?t=' + stamp;
+
+    return { score: score };
+  }
+
+  function playResultAnimations(score) {
+    const gaugeFill = $('gauge-fill');
+    gaugeFill.style.strokeDashoffset = String(GAUGE_CIRCUMFERENCE * (1 - score / 100));
+    animateNumber($('res-ats-score'), score);
+    document.querySelectorAll('.bar-fill').forEach((fill) => {
+      fill.style.width = fill.dataset.width;
+    });
+  }
+
+  /* ---------- Stream handling ---------- */
+
+  function handleStreamPayload(payload) {
+    if (!payload || !payload.status) return;
+
+    if (payload.status === 'progress') {
+      if (typeof payload.progress === 'number') {
+        setProgress(payload.progress, payload.message);
+      } else if (payload.message) {
+        progressMessage.textContent = payload.message;
+      }
+      if (payload.step) setStepState(payload.step);
+      if (typeof payload.ats_score === 'number' && payload.ats_score > 0) {
+        liveScore.hidden = false;
+        liveScoreValue.textContent = payload.ats_score + ' / 100';
+      }
+    } else if (payload.status === 'complete') {
+      finished = true;
+      setProgress(100, 'Optimization complete');
+      markAllStepsComplete();
+      const result = populateResult(payload);
+      setTimeout(() => {
+        showView('result');
+        requestAnimationFrame(() => requestAnimationFrame(() => playResultAnimations(result.score)));
+      }, reducedMotion ? 0 : 420);
+    } else if (payload.status === 'error') {
+      finished = true;
+      showView('error');
+      errorText.textContent = payload.message || 'An unexpected error occurred.';
+    }
   }
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const jdText = textarea.value.trim();
-    if (!jdText) return;
+    if (!jdText) {
+      textarea.focus();
+      return;
+    }
 
-    inputView.style.display = 'none';
-    resultView.style.display = 'none';
-    errorView.style.display = 'none';
-    progressView.style.display = 'flex';
-
+    finished = false;
+    showView('progress');
     resetTimeline();
+
+    const controller = new AbortController();
+    let connected = false;
+    let wakeTimer = null;
+    let connectTimer = null;
+    let stallTimer = null;
+
+    const disarmTimers = () => {
+      clearTimeout(wakeTimer);
+      clearTimeout(connectTimer);
+      clearTimeout(stallTimer);
+    };
+
+    // If the first byte is slow, Render is probably waking the instance.
+    wakeTimer = setTimeout(() => { wakeNote.hidden = false; }, 4000);
+    connectTimer = setTimeout(() => controller.abort(), 120000);
+
+    const armStall = () => {
+      clearTimeout(stallTimer);
+      stallTimer = setTimeout(() => controller.abort(), 60000);
+    };
 
     try {
       const response = await fetch('/generate-stream', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: new URLSearchParams({ job_description: jdText })
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ job_description: jdText }),
+        signal: controller.signal
       });
 
+      connected = true;
+      clearTimeout(wakeTimer);
+      clearTimeout(connectTimer);
+      wakeNote.hidden = true;
+
       if (!response.ok) {
-        throw new Error(`Server returned status ${response.status}`);
+        if (response.status === 502 || response.status === 503 || response.status === 504) {
+          throw new Error('The server is still starting up. Give it a moment, then try again.');
+        }
+        throw new Error('Server returned status ' + response.status);
+      }
+      if (!response.body) {
+        throw new Error('Streaming is not supported in this browser.');
       }
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
+      armStall();
 
       while (true) {
         const { value, done } = await reader.read();
         if (done) break;
+        armStall();
 
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split('\n');
-        buffer = lines.pop(); // keep last incomplete line
+        buffer = lines.pop();
 
         for (const line of lines) {
           const trimmed = line.trim();
-          if (trimmed.startsWith('data: ')) {
-            const dataStr = trimmed.slice(6);
-            try {
-              const payload = JSON.parse(dataStr);
-              handleStreamPayload(payload);
-            } catch (err) {
-              console.error('Failed to parse SSE line:', err);
-            }
+          if (!trimmed.startsWith('data: ')) continue;
+          try {
+            handleStreamPayload(JSON.parse(trimmed.slice(6)));
+          } catch (err) {
+            console.error('Failed to parse SSE payload:', err);
           }
         }
       }
+
+      if (!finished) {
+        throw new Error('The connection closed before optimization finished. Please try again.');
+      }
     } catch (err) {
+      disarmTimers();
       console.error('Stream error:', err);
-      progressView.style.display = 'none';
-      errorView.style.display = 'flex';
-      errorText.textContent = err.message || 'An error occurred during resume optimization.';
+      let message = err && err.message ? err.message : 'An error occurred during resume optimization.';
+      if (err && err.name === 'AbortError') {
+        message = connected
+          ? 'The connection dropped while optimizing. Please try again.'
+          : 'The engine is taking too long to respond. It may still be waking up. Try again in a moment.';
+      } else if (err instanceof TypeError) {
+        message = 'Could not reach the server. It may be waking up. Try again in a moment.';
+      }
+      showView('error');
+      errorText.textContent = message;
+    } finally {
+      disarmTimers();
     }
   });
 
-  function handleStreamPayload(payload) {
-    if (payload.status === 'progress') {
-      const { step, progress, message } = payload;
-      progressFill.style.width = progress + '%';
-      progressPercent.textContent = progress + '%';
-      if (message) progressMessage.textContent = message;
-      if (step) setStepState(step);
-    } else if (payload.status === 'complete') {
-      progressFill.style.width = '100%';
-      progressPercent.textContent = '100%';
-      progressMessage.textContent = 'Optimization Complete!';
-      markAllStepsComplete();
-
-      if (payload.download_url) {
-        downloadBtn.href = payload.download_url + '?t=' + Date.now();
-      }
-      if (payload.preview_url) {
-        previewBtn.href = payload.preview_url + '?t=' + Date.now();
-      }
-
-      // Populate ATS Score UI card
-      const score = payload.ats_score || 0;
-      const initScore = payload.initial_score || 0;
-      const iterations = payload.iterations || 1;
-      const lift = score - initScore;
-
-      document.getElementById('res-ats-score').textContent = score;
-      document.getElementById('res-initial-score').textContent = initScore + ' / 100';
-      document.getElementById('res-score-lift').textContent = (lift >= 0 ? '+' : '') + lift + ' pts';
-      document.getElementById('res-iterations').textContent = iterations + (iterations === 1 ? ' pass' : ' passes');
-
-      const pill = document.getElementById('score-status-pill');
-      const pillText = document.getElementById('score-status-text');
-      if (score > 80) {
-        pill.className = 'score-status-pill pill-success';
-        pillText.textContent = 'Target > 80 Achieved';
-      } else {
-        pill.className = 'score-status-pill pill-warning';
-        pillText.textContent = `Target score > 80 (${score}/100)`;
-      }
-
-      setTimeout(() => {
-        progressView.style.display = 'none';
-        resultView.style.display = 'flex';
-      }, 500);
-    } else if (payload.status === 'error') {
-      progressView.style.display = 'none';
-      errorView.style.display = 'flex';
-      errorText.textContent = payload.message || 'An unexpected error occurred.';
-    }
-  }
-
   function resetToInput() {
-    resultView.style.display = 'none';
-    errorView.style.display = 'none';
-    progressView.style.display = 'none';
-    inputView.style.display = 'block';
+    showView('input');
+    textarea.focus();
   }
 
   resetBtn.addEventListener('click', resetToInput);
   retryBtn.addEventListener('click', resetToInput);
+})();
 </script>
-
 </body>
 </html>

@@ -1,6 +1,8 @@
 import json
 import queue
+import re
 import threading
+import uuid
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Form
@@ -52,6 +54,40 @@ NO_CACHE_HEADERS = {
     "Expires": "0",
 }
 
+# Generation jobs are kept in memory so the frontend can recover the result
+# by polling /result/{request_id} if the SSE stream drops mid-request (Render
+# proxy resets, tab sleep, flaky mobile networks, ...).
+_jobs = {}
+_jobs_lock = threading.Lock()
+_MAX_JOBS = 30
+_JOB_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+
+
+def _valid_job_id(raw):
+    return bool(raw and _JOB_ID_RE.match(raw))
+
+
+def _store_job(job_id, payload):
+    with _jobs_lock:
+        _jobs[job_id] = dict(payload)
+        while len(_jobs) > _MAX_JOBS:
+            _jobs.pop(next(iter(_jobs)))
+
+
+@app.get("/result/{job_id}")
+def get_job_result(job_id: str):
+    if not _valid_job_id(job_id):
+        return JSONResponse(
+            {"status": "unknown"},
+            status_code=400,
+            headers=NO_CACHE_HEADERS,
+        )
+    with _jobs_lock:
+        snapshot = _jobs.get(job_id)
+    if snapshot is None:
+        return JSONResponse({"status": "unknown"}, headers=NO_CACHE_HEADERS)
+    return JSONResponse(snapshot, headers=NO_CACHE_HEADERS)
+
 
 @app.get("/health")
 def health():
@@ -81,9 +117,26 @@ def download_pdf():
 
 
 @app.post("/generate-stream")
-def generate_resume_stream(job_description: str = Form(...)):
+def generate_resume_stream(
+    job_description: str = Form(...),
+    request_id: str = Form(default=""),
+):
+    job_id = request_id.strip() if _valid_job_id(request_id.strip()) else uuid.uuid4().hex
+
+    _store_job(job_id, {
+        "status": "progress",
+        "step": "init",
+        "progress": 1,
+        "message": "Starting the optimization engine...",
+        "request_id": job_id,
+    })
+
     def event_stream():
         q = queue.Queue()
+
+        def emit(payload):
+            _store_job(job_id, payload)
+            q.put(payload)
 
         def progress_callback(step_id, progress, message, extra=None):
             payload = {
@@ -91,20 +144,22 @@ def generate_resume_stream(job_description: str = Form(...)):
                 "step": step_id,
                 "progress": progress,
                 "message": message,
+                "request_id": job_id,
             }
             if extra and isinstance(extra, dict):
                 payload.update(extra)
-            q.put(payload)
+            emit(payload)
 
         def worker():
             try:
                 pipe = get_pipeline()
 
-                q.put({
+                emit({
                     "status": "progress",
                     "step": "init",
                     "progress": 5,
                     "message": "Loading master resume and parsing structure...",
+                    "request_id": job_id,
                 })
 
                 with open("resumes/master_resume.html", encoding="utf-8") as f:
@@ -132,11 +187,12 @@ def generate_resume_stream(job_description: str = Form(...)):
                     ats_score, initial_score, iterations = 80, 70, 1
                     score_history, breakdown, feedback, missing_keywords = [70, 80], {}, "", []
 
-                q.put({
+                emit({
                     "status": "progress",
                     "step": "assembly",
                     "progress": 90,
                     "message": "Reconstructing HTML document...",
+                    "request_id": job_id,
                 })
 
                 updated_html = pipe["replace_body"](html, body, updated_body)
@@ -147,17 +203,18 @@ def generate_resume_stream(job_description: str = Form(...)):
                 with open(output_html, "w", encoding="utf-8") as f:
                     f.write(updated_html)
 
-                q.put({
+                emit({
                     "status": "progress",
                     "step": "pdf",
                     "progress": 95,
                     "message": "Rendering PDF & calibrating hyperlinks...",
+                    "request_id": job_id,
                 })
 
                 pipe["html_to_pdf"](output_html, output_pdf)
                 pipe["fix_pdf_links"](output_html, output_pdf)
 
-                q.put({
+                emit({
                     "status": "complete",
                     "progress": 100,
                     "message": f"Resume optimization complete! Final ATS Score: {ats_score}/100",
@@ -170,13 +227,15 @@ def generate_resume_stream(job_description: str = Form(...)):
                     "breakdown": breakdown,
                     "feedback": feedback,
                     "missing_keywords": missing_keywords,
+                    "request_id": job_id,
                 })
 
             except Exception as e:
                 print(f"Error during stream generation: {e}")
-                q.put({
+                emit({
                     "status": "error",
                     "message": str(e),
+                    "request_id": job_id,
                 })
             finally:
                 q.put(None)
@@ -188,6 +247,7 @@ def generate_resume_stream(job_description: str = Form(...)):
             "step": "init",
             "progress": 3,
             "message": "Connected. Preparing the optimization engine...",
+            "request_id": job_id,
         }) + "\n\n"
 
         threading.Thread(target=worker, daemon=True).start()
